@@ -1,3 +1,4 @@
+import array
 import copy
 import filecmp
 import os
@@ -97,6 +98,22 @@ class TestSuperLen:
 
     def test_string(self):
         assert super_len("Test") == 4
+
+    def test_super_len_typed_memoryview_uses_byte_size(self):
+        """Typed memoryviews report their length in elements, not bytes."""
+        assert super_len(memoryview(b"abcdefgh").cast("I")) == 8
+        assert super_len(memoryview(b"abcdefgh").cast("H")) == 8
+
+    def test_super_len_multidimensional_memoryview_uses_byte_size(self):
+        assert super_len(memoryview(b"abcdefgh").cast("B", shape=(2, 4))) == 8
+
+    def test_super_len_array_uses_byte_size(self):
+        assert super_len(array.array("I", [1, 2])) == 2 * array.array("I").itemsize
+
+    def test_super_len_bytes_and_bytearray(self):
+        assert super_len(b"Test") == 4
+        assert super_len(bytearray(b"Test")) == 4
+        assert super_len(memoryview(b"Test")) == 4
 
     @pytest.mark.parametrize(
         "mode, warnings_num",

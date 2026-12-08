@@ -167,7 +167,13 @@ def super_len(o: Any) -> int:
         o = o.encode("utf-8")
 
     if hasattr(o, "__len__"):
-        total_length = len(o)
+        try:
+            # Buffers with non-byte elements (typed memoryview, array)
+            # report their length in elements rather than bytes, but the
+            # body is transmitted as bytes.
+            total_length = memoryview(o).nbytes
+        except (TypeError, BufferError):
+            total_length = len(o)
 
     elif hasattr(o, "len"):
         total_length = o.len

@@ -1907,6 +1907,12 @@ class TestRequests:
 
         assert p.headers["Content-Length"] == length
 
+    def test_typed_memoryview_content_length_is_byte_size(self):
+        body = memoryview(b"abcdefgh").cast("I")
+        p = requests.Request("POST", "https://example.com", data=body).prepare()
+
+        assert p.headers["Content-Length"] == "8"
+
     def test_nonhttp_schemes_dont_check_URLs(self):
         test_urls = (
             "data:image/gif;base64,R0lGODlhAQABAHAAACH5BAUAAAAALAAAAAABAAEAAAICRAEAOw==",
